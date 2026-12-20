@@ -38,12 +38,23 @@ jobs:
           AI_API_KEY: ${{ secrets.GRANDPA_API_KEY }}
         run: |
           missing=""
-          for n in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ADMIN_PASSWORD STORE_GITHUB_TOKEN; do
+          for n in CLOUDFLARE_API_TOKEN ADMIN_PASSWORD STORE_GITHUB_TOKEN; do
             [ -n "${!n}" ] || missing="$missing $n"
           done
           if [ -n "$missing" ]; then
             echo "::error::Missing GitHub secrets:$missing. See ADMIN-SETUP.md, step 4."
             exit 1
+          fi
+          # The account ID is optional: look it up from the token when it is not set
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            ids=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=50" | jq -r '.result[].id') \
+              || { echo "::error::Cloudflare did not accept CLOUDFLARE_API_TOKEN. Create it again from the \"Edit Cloudflare Workers\" template."; exit 1; }
+            if [ "$(echo "$ids" | grep -c .)" != "1" ]; then
+              echo "::error::Could not pick your Cloudflare account automatically. Add the CLOUDFLARE_ACCOUNT_ID secret (ADMIN-SETUP.md, step 1)."
+              exit 1
+            fi
+            echo "::add-mask::$ids"
+            echo "CLOUDFLARE_ACCOUNT_ID=$ids" >> "$GITHUB_ENV"
           fi
           if [ ${#ADMIN_PASSWORD} -lt 10 ]; then
             echo "::error::ADMIN_PASSWORD must be at least 10 characters."
