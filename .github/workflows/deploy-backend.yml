@@ -29,7 +29,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       KV_TITLE: ethereal-curves-store
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check the secrets are set
         env:
@@ -51,7 +51,7 @@ jobs:
           fi
           [ -n "$AI_API_KEY" ] || echo "::warning::GRANDPA_API_KEY is not set. The chat assistants will stay off until you add it."
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
