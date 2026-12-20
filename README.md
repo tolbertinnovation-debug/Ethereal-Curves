@@ -35,7 +35,25 @@ HTML, CSS and JavaScript, and you can host it free on GitHub Pages, Netlify or C
 
 ## How to edit your store (no coding needed)
 
-All your settings live in **two files**:
+### The easy way: your admin dashboard
+Open **etherealcurves.com/admin** on your phone or computer and sign in with your admin password.
+- **Products:** add a product with photos, change prices, mark it sold out or on sale, or delete it.
+  Photos are resized for you. The website updates 1 to 2 minutes after you tap Save.
+- **Orders:** every website order appears here. When a customer reports a payment, check your
+  MoMo or bank messages, then tap **Money received ✓** or **Not received**. Update the status
+  (dispatched, delivered…) and the customer sees it when they track their order.
+- **Assistant:** type what you want, for example *"Add this lip gloss for $15 in Pink and Nude"*
+  with a photo, or *"Mark the matte lipstick sold out"*. It shows the change first and nothing
+  is saved until you tap **Apply**.
+
+The website also has a **chat assistant** for customers. It answers questions about products,
+delivery and payment, shows your payment details, collects payment confirmations (transaction ID
+and screenshot) and lets customers track their order. Both assistants run on Grandpa AI.
+
+The dashboard needs a one-time setup. Follow **[ADMIN-SETUP.md](ADMIN-SETUP.md)**.
+
+### Editing the files directly
+Your settings also live in **two files**:
 
 ### 1. `assets/js/config.js`: business settings
 - WhatsApp number that receives orders, phone numbers, email
@@ -45,18 +63,20 @@ All your settings live in **two files**:
 - Promo codes (for example `WELCOME10`)
 - Announcement bar messages
 - Instagram, Facebook and TikTok links (paste them in and the icons appear automatically)
+- `apiBase`: the address of your store backend (see ADMIN-SETUP.md). Leave it `""` to turn the
+  chat and order sync off.
 
 ### 2. `assets/js/products.js`: your collections and products
-The `CATEGORIES` list at the top holds each collection's name, short tile text and full
-description. Each product has a `category` (for example `"sculpture"`) and, for makeup, a `sub`
-collection (for example `"lipstick"`). When you add the first product to Essence, Essentials,
-Accessories or Vitality, "Coming soon" disappears for that collection automatically.
+The admin dashboard writes this file for you. It holds the `CATEGORIES` list (each collection's
+name, tile text and description) and the `PRODUCTS` list. Each product has a `category` (for
+example `"sculpture"`) and, for makeup, a `sub` collection (for example `"lipstick"`). When you add
+the first product to Essence, Essentials, Accessories or Vitality, "Coming soon" disappears for
+that collection automatically.
 
-Each product is one block. To **change a price**, edit `price: 15`. To **add a product**,
-copy an existing block, give it a new `id`, and change the text, price, shades and images.
-- `badge: "New"` shows a label on the product
-- `compareAt: 20` shows a sale price (the old price crossed out)
-- `soldOut: true` replaces "Add to bag" with "Notify me on WhatsApp"
+If you edit it by hand, keep it valid JSON (double quotes, no comments, no trailing commas).
+- `"badge": "New"` shows a label on the product
+- `"compareAt": 20` shows a sale price (the old price crossed out)
+- `"soldOut": true` replaces "Add to bag" with "Notify me on WhatsApp"
 
 ### Adding photos
 Put images in `assets/img/` as `.webp` files, in two sizes: `name.webp` (about 1200px) and
@@ -98,16 +118,16 @@ http://localhost:8000.
 
 ## How orders work
 
-The store has no card processor or server, which suits how customers pay in Liberia.
+The store has no card processor, which suits how customers pay in Liberia.
 1. The customer fills in the bag and checkout.
 2. When they tap **"Place order & confirm on WhatsApp"**, WhatsApp opens with the complete order
-   ready to send to you: items, shades, sizes, totals in USD and LRD, address and payment method.
-3. The confirmation page shows them your mobile money number, the amount and the order number
-   to use as the payment reference.
-4. You confirm the order, receive the payment, and arrange delivery on WhatsApp.
-
-**Ready to grow?** When you want card payments, stock tracking and an admin dashboard, the same
-design and products can move to Shopify, or connect to a payment provider that serves Liberia.
+   ready to send to you. Once the backend is set up, the order also appears in your dashboard.
+3. The confirmation page shows them your mobile money and bank details, the amount and the order
+   number to use as the payment reference.
+4. After paying, the customer taps **"I've paid — confirm it"** (or asks the chat assistant) and
+   sends the transaction ID and a screenshot.
+5. You check your MoMo or bank messages and confirm it in the dashboard. Payments are always
+   checked by you: the store never marks an order paid by itself.
 
 ---
 

@@ -1,0 +1,20 @@
+# Ethereal Curves store API (Cloudflare Worker)
+# Deployed automatically by .github/workflows/deploy-backend.yml — see ADMIN-SETUP.md.
+name = "ethereal-curves-api"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+
+[vars]
+GITHUB_REPO = "tolbertinnovation-debug/Ethereal-Curves"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGINS = "https://etherealcurves.com,https://www.etherealcurves.com,https://tolbertinnovation-debug.github.io"
+AI_BASE_URL = "https://libgrandpaai.com/v1"
+AI_MODEL = "grandpa-ai"
+CHAT_DAILY_LIMIT = "3000"
+
+# Secrets (set by the deploy workflow from GitHub secrets, never written here):
+#   ADMIN_PASSWORD, ADMIN_TOKEN_SECRET, STORE_GITHUB_TOKEN, AI_API_KEY
+
+[[kv_namespaces]]
+binding = "STORE_KV"
+id = "KV_NAMESPACE_ID"

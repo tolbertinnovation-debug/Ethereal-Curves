@@ -10,6 +10,12 @@ window.STORE = {
   company: "The Ethereal Collective Inc",
   founder: "Musu Deshield Mitchell",
 
+  // Address of the store backend (admin, chat assistant, order tracking).
+  // Paste the Worker address from the setup guide, e.g.
+  // "https://ethereal-curves-api.yourname.workers.dev". Leave "" to switch
+  // the chat assistant off (WhatsApp ordering keeps working).
+  apiBase: "",
+
   // Phone numbers in international format, digits only (no + or spaces)
   whatsapp: "231888536203",          // shop number: orders are sent to this WhatsApp
   phones: ["231888536203"],          // shop number

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e0b0a">
+  <title>Store Admin · Ethereal Curves</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Sign in -->
+  <main class="login" id="login" hidden>
+    <form class="login__card" id="loginForm">
+      <img src="../assets/img/logo-figure-sm.png" alt="" width="64" height="64">
+      <h1>Store Admin</h1>
+      <p class="muted">Ethereal Curves</p>
+      <label for="pw">Password</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn--gold" type="submit">Sign in</button>
+      <p class="err" id="loginErr" role="alert"></p>
+      <p class="muted small" id="setupNote" hidden>The store backend isn't connected yet. Follow ADMIN-SETUP.md, then put the backend address in <code>assets/js/config.js</code> (apiBase).</p>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <a class="brand" href="../" title="View the website"><img src="../assets/img/logo-figure-sm.png" alt="" width="30" height="30"><span>Ethereal Curves <em>Admin</em></span></a>
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="products" aria-selected="true">Products</button>
+        <button role="tab" data-tab="orders">Orders <b class="count" id="reviewCount" hidden></b></button>
+        <button role="tab" data-tab="assistant">Assistant</button>
+      </nav>
+      <button class="link" id="signOut" type="button">Sign out</button>
+    </header>
+
+    <!-- Products -->
+    <section class="panel" id="tab-products">
+      <div class="bar">
+        <input type="search" id="pSearch" placeholder="Search products" aria-label="Search products">
+        <select id="pCat" aria-label="Collection"><option value="">All collections</option></select>
+        <button class="btn btn--dark" id="pAdd" type="button">+ Add product</button>
+      </div>
+      <p class="muted small" id="pCount"></p>
+      <div class="plist" id="pList"></div>
+    </section>
+
+    <!-- Orders -->
+    <section class="panel" id="tab-orders" hidden>
+      <div class="chips" id="oFilters">
+        <button data-f="review" class="is-on">Payments to check</button>
+        <button data-f="awaiting_payment">Waiting for payment</button>
+        <button data-f="paid">Paid</button>
+        <button data-f="dispatched">On the way</button>
+        <button data-f="">All</button>
+      </div>
+      <div class="olist" id="oList"></div>
+    </section>
+
+    <!-- Assistant -->
+    <section class="panel panel--chat" id="tab-assistant" hidden>
+      <div class="chatlog" id="aLog" aria-live="polite"></div>
+      <div class="suggest" id="aSuggest">
+        <button type="button">Add a new product from a photo</button>
+        <button type="button">Which payments need checking?</button>
+        <button type="button">Mark the matte lipstick as sold out</button>
+        <button type="button">Put all glosses on sale for $12</button>
+      </div>
+      <form class="composer" id="aForm">
+        <div class="thumbs" id="aThumbs"></div>
+        <div class="composer__row">
+          <label class="iconbtn" title="Attach photos">
+            <input type="file" id="aFile" accept="image/*" multiple hidden>
+            <svg viewBox="0 0 24 24"><path d="M21 12.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-2.8-2.8l8.3-8.3"/></svg>
+          </label>
+          <textarea id="aInput" rows="1" placeholder="Tell the assistant what to change…" aria-label="Message"></textarea>
+          <button class="btn btn--gold" type="submit">Send</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Product editor -->
+  <div class="sheet" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <form class="sheet__body" id="edForm" novalidate>
+      <header class="sheet__head">
+        <button type="button" class="link" data-close>Cancel</button>
+        <h2 id="edTitle">Product</h2>
+        <button type="submit" class="btn btn--gold btn--sm">Save</button>
+      </header>
+      <div class="sheet__scroll">
+        <fieldset>
+          <legend>Photos <span class="muted small">(first photo is the main one)</span></legend>
+          <div class="photos" id="edPhotos"></div>
+          <label class="btn btn--outline btn--block">
+            <input type="file" id="edFile" accept="image/*" multiple hidden> + Add photos
+          </label>
+        </fieldset>
+        <fieldset class="grid2">
+          <label class="full">Name<input name="name" required maxlength="120"></label>
+          <label>Collection<select name="category" id="edCat" required></select></label>
+          <label>Type<select name="sub" id="edSub"><option value="">—</option></select></label>
+          <label>Price (USD)<input name="price" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+          <label>Old price <span class="muted small">(for a sale)</span><input name="compareAt" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          <label>Label<select name="badge"><option value="">None</option><option>New</option><option>Bestseller</option><option>Limited</option><option>Sale</option><option>VIP Box</option></select></label>
+          <label>Brand <span class="muted small">(optional)</span><input name="brand" maxlength="60"></label>
+        </fieldset>
+        <fieldset class="toggles">
+          <label><input type="checkbox" name="isNew"> New arrival</label>
+          <label><input type="checkbox" name="bestseller"> Bestseller</label>
+          <label><input type="checkbox" name="soldOut"> Sold out</label>
+          <label><input type="checkbox" name="comingSoon"> Coming soon</label>
+        </fieldset>
+        <fieldset>
+          <label>Short line <span class="muted small">(shown on the product card)</span><input name="short" maxlength="300"></label>
+          <label>Description<textarea name="description" rows="4" maxlength="3000"></textarea></label>
+          <label>Benefits <span class="muted small">(one per line)</span><textarea name="benefits" rows="3"></textarea></label>
+          <label>How to use<textarea name="howTo" rows="2" maxlength="1500"></textarea></label>
+          <label>Details <span class="muted small">(size, contents…)</span><textarea name="details" rows="2" maxlength="1500"></textarea></label>
+          <label>Tags <span class="muted small">(one per line, e.g. Vegan)</span><textarea name="claims" rows="2"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>Shades, colours &amp; sizes</legend>
+          <div id="edOptions"></div>
+          <div class="row">
+            <button type="button" class="btn btn--outline btn--sm" data-addopt="swatch">+ Shades / colours</button>
+            <button type="button" class="btn btn--outline btn--sm" data-addopt="button">+ Sizes</button>
+          </div>
+          <label>Size guide<select name="sizeGuide"><option value="">None</option><option value="bra">Bra sizes</option><option value="body">Body sizes</option></select></label>
+          <label>Show first <span class="muted small">(1 = first in its collection; optional)</span><input name="featured" type="number" min="1" max="999"></label>
+        </fieldset>
+        <div class="danger" id="edDanger">
+          <button type="button" class="btn btn--danger btn--block" id="edDelete">Remove this product from the website</button>
+        </div>
+        <p class="err" id="edErr" role="alert"></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Order detail -->
+  <div class="sheet" id="order" hidden role="dialog" aria-modal="true" aria-labelledby="odTitle">
+    <div class="sheet__body">
+      <header class="sheet__head">
+        <button type="button" class="link" data-close>Close</button>
+        <h2 id="odTitle">Order</h2>
+        <span></span>
+      </header>
+      <div class="sheet__scroll" id="odBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="../assets/js/config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

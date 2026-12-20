@@ -40,7 +40,11 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function img(name, small) { return "assets/img/" + name + (small ? "-sm" : "") + ".webp"; }
+  function img(name, small) {
+    // Names from the admin may carry their own extension ("photo-ab12.jpg")
+    var m = /^(.*)\.(jpe?g|png|webp)$/.exec(name || "");
+    return "assets/img/" + (m ? m[1] + (small ? "-sm" : "") + "." + m[2] : name + (small ? "-sm" : "") + ".webp");
+  }
   function round2(n) { return Math.round(n * 100) / 100; }
   function fmtPhone(d) { return "+" + d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9); }
   function handle(url) { return String(url).replace(/[?#].*$/, "").replace(/\/+$/, "").split("/").pop().replace(/^@/, ""); }
@@ -1315,6 +1319,14 @@
     };
     state.orders[id] = order;
     store.set("orders", state.orders);
+    // Record the order in the store backend so it shows in the admin
+    if (S.apiBase) {
+      try {
+        fetch(String(S.apiBase).replace(/\/+$/, "") + "/api/orders", {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(order), keepalive: true
+        }).catch(function () { /* WhatsApp still has the order */ });
+      } catch (e) { /* ignore */ }
+    }
 
     var msg = orderMessage(order);
     window.open(waLink(msg), "_blank", "noopener");
@@ -1389,6 +1401,9 @@
       '<a class="btn btn--outline" href="mailto:' + S.email + "?subject=" + encodeURIComponent("Order " + o.id) + "&body=" + encodeURIComponent(orderMessage(o)) + '">' + ICON.mail + " Email instead</a></div></div>" +
       (o.raffle ? '<div class="raffle-card">' + ICON.ribbon + "<div><b>You're entered in the " + esc(CAMP.hashtag) + ' Raffle Draw!</b><span>Your order of $' + CAMP.raffleMin + "+ is automatically entered. The draw takes place on " + esc(CAMP.drawDate) + '. Keep your order number <b>' + o.id + '</b> safe.</span></div></div>' : "") +
       payBox +
+      (S.apiBase && o.payment !== "cod" || S.apiBase && o.depositDue ? '<div class="paid-cta"><p><b>Already paid?</b> Send us your transaction ID and we\'ll confirm your payment.</p><div class="actions" style="margin:12px 0 0">' +
+        '<button class="btn btn--gold" type="button" data-chat-action="confirm" data-order="' + o.id + '">Confirm my payment</button>' +
+        '<button class="btn btn--outline" type="button" data-chat-action="track" data-order="' + o.id + '">Track this order</button></div></div>' : "") +
       '<div class="receipt"><h2 class="h-md">Receipt</h2>' + o.items.map(function (i) {
         var p = byId[i.id];
         return '<div class="line" style="grid-template-columns:60px 1fr auto"><span class="qbadge"><img style="width:60px;height:72px" src="' + img(i.image, true) + '" alt=""><b>' + i.qty + "</b></span>" +
