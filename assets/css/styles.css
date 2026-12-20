@@ -1180,6 +1180,77 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   .footer__col--collections > :first-child { grid-column: 1 / -1; }
 }
 
+/* ---------- Design refresh: silk & gold backgrounds ---------- */
+:root {
+  /* Fine paper grain (warm on light, soft on dark) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .78 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --curves: url("../img/bg-curves.svg");
+  --noir-glow: radial-gradient(ellipse 70% 60% at 12% 0%, rgba(200, 161, 90, .17), transparent 62%),
+    radial-gradient(ellipse 60% 70% at 100% 100%, rgba(109, 15, 26, .34), transparent 62%);
+}
+
+body {
+  background-color: var(--ivory);
+  background-image: var(--grain),
+    radial-gradient(ellipse 90% 520px at 50% 0, rgba(239, 227, 207, .55), transparent 75%);
+  background-repeat: repeat, no-repeat;
+}
+
+/* Light sections: soft lighting, edges that melt into the page */
+.section--cream, .boutique-edit {
+  background:
+    var(--grain),
+    radial-gradient(ellipse 55% 55% at 0% 0%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 100% 100%, rgba(233, 214, 184, .55), transparent 70%),
+    linear-gradient(180deg, var(--ivory) 0, var(--cream) 110px, var(--cream) calc(100% - 110px), var(--ivory) 100%);
+}
+.section--blush {
+  background:
+    var(--grain),
+    radial-gradient(ellipse 45% 55% at 88% 8%, rgba(255, 255, 255, .65), transparent 70%),
+    radial-gradient(ellipse 55% 65% at 0% 100%, rgba(236, 95, 159, .11), transparent 70%),
+    linear-gradient(180deg, var(--ivory) 0, var(--blush) 120px, var(--blush) 100%);
+}
+
+/* Dark sections: deep noir, warm gold light and flowing curve line-art */
+.section--noir, .split--noir .split__copy, .pagehead--noir {
+  background: var(--grain-dark), var(--curves) center / cover no-repeat, var(--noir-glow), var(--noir);
+}
+.newsletter {
+  background: var(--grain-dark), var(--curves) 70% 40% / cover no-repeat, var(--noir);
+}
+.footer {
+  background:
+    var(--grain-dark),
+    radial-gradient(ellipse 60% 80% at 50% 0%, rgba(200, 161, 90, .08), transparent 70%),
+    #0a0807;
+}
+.slide--noir {
+  background: var(--grain-dark), var(--curves) 0 calc(100% + 190px) / 1400px auto no-repeat,
+    radial-gradient(ellipse 60% 70% at 0% 0%, rgba(200, 161, 90, .16), transparent 65%), var(--noir);
+}
+.hero { box-shadow: 0 30px 70px -40px rgba(40, 22, 12, .55); }
+
+/* Shop and collection banners */
+.pagehead:not(.pagehead--noir) {
+  background:
+    var(--grain),
+    var(--curves) center / cover no-repeat,
+    radial-gradient(ellipse 50% 70% at 15% 20%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(ellipse 45% 70% at 90% 90%, rgba(247, 228, 223, .8), transparent 70%),
+    linear-gradient(180deg, var(--cream), #f6efe6 70%, var(--ivory));
+}
+
+/* Product cards: warm studio backdrop, gold hairline on hover */
+.card { border-color: #ece3d7; box-shadow: 0 1px 2px rgba(35, 24, 18, .03); }
+.card:hover { border-color: rgba(200, 161, 90, .5); box-shadow: 0 22px 44px -22px rgba(60, 36, 18, .28); }
+.card__media { background: linear-gradient(160deg, #f8f2ea, #efe3cf); }
+.edit-card__image, .shadebar__visual, .teaser__img { box-shadow: 0 24px 50px -30px rgba(60, 36, 18, .35); }
+
+/* Gold-lit headings on dark sections */
+.section--noir h2, .split--noir h2, .newsletter h2, .pagehead--noir h1 { text-shadow: 0 0 40px rgba(200, 161, 90, .18); }
+
 /* ---------- Customer chat assistant ---------- */
 .has-chat .wa-float { display: none !important; }
 .ecchat { position: fixed; right: 20px; bottom: 20px; z-index: 60; font-family: var(--sans); }
