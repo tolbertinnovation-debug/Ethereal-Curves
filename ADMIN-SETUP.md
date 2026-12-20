@@ -62,7 +62,7 @@ Secrets stay hidden: nobody, including you, can read them back from GitHub.
 1. Open the **Actions** tab of this repository.
 2. Choose **Deploy store backend → Run workflow** (branch `main`).
 3. When it finishes (about 1 minute), open the run. The summary shows your
-   **backend address**, something like `https://ethereal-curves-api.etherealcurves.workers.dev`.
+   **backend address**, something like `https://ethereal-curves-api.<your-subdomain>.workers.dev`.
 
 If it fails, the red step says what is missing (usually a secret name typed wrong).
 
@@ -70,7 +70,7 @@ If it fails, the red step says what is missing (usually a secret name typed wron
 
 1. Open `assets/js/config.js` on GitHub and tap the pencil to edit.
 2. Find `apiBase: ""` and paste your backend address between the quotes:
-   `apiBase: "https://ethereal-curves-api.etherealcurves.workers.dev",`
+   `apiBase: "https://ethereal-curves-api.<your-subdomain>.workers.dev",`
 3. Commit the change. In 1 to 2 minutes:
    - the chat button appears on the website (it replaces the floating WhatsApp button, and the
      chat still offers WhatsApp);

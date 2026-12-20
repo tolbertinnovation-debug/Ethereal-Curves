@@ -14,7 +14,7 @@ window.STORE = {
   // Paste the Worker address from the setup guide, e.g.
   // "https://ethereal-curves-api.yourname.workers.dev". Leave "" to switch
   // the chat assistant off (WhatsApp ordering keeps working).
-  apiBase: "",
+  apiBase: "https://ethereal-curves-api.tolbertinnovationhub.workers.dev",
 
   // Phone numbers in international format, digits only (no + or spaces)
   whatsapp: "231888536203",          // shop number: orders are sent to this WhatsApp
