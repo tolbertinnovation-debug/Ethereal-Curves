@@ -85,6 +85,22 @@ jobs:
           sed -i "s/^id = \"KV_NAMESPACE_ID\"/id = \"$id\"/" wrangler.toml
           grep -q "$id" wrangler.toml
 
+      - name: Make sure the account has a workers.dev address
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          sub=$(curl -sS -H "$auth" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$sub" ]; then
+            for name in etherealcurves ethereal-curves-store "ethereal-curves-$RANDOM"; do
+              sub=$(curl -sS -X PUT -H "$auth" -H "content-type: application/json" "$api" \
+                -d "$(jq -nc --arg s "$name" '{subdomain: $s}')" | jq -r '.result.subdomain // empty')
+              [ -n "$sub" ] && break
+            done
+            [ -n "$sub" ] || { echo "::error::Could not set up a workers.dev address. Open Workers & Pages in Cloudflare once, then run this again."; exit 1; }
+            echo "Created workers.dev address: $sub.workers.dev"
+          fi
+          echo "Using $sub.workers.dev"
+
       - name: Deploy the Worker
         id: deploy
         run: |
