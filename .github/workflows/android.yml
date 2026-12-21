@@ -1,0 +1,106 @@
+# Builds the Ethereal Curves Android app (android/): a signed APK to share
+# and an AAB to upload to Google Play. See PLAY-STORE.md.
+# Run it from GitHub: Actions → "Build Android app" → Run workflow.
+name: Build Android app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version shown to customers (for example 1.0.1)"
+        required: true
+        default: "1.0.0"
+  push:
+    branches: [main, ccr-adf5ae5d-iqxpng]
+    paths: ["android/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+      APP_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Prepare the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ks="$RUNNER_TEMP/upload.p12"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$ks"
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "SIGNED_FOR_PLAY=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD are not set. Building with a temporary test key: fine for trying the app, NOT for Google Play."
+            pw=$(openssl rand -hex 16)
+            echo "::add-mask::$pw"
+            keytool -genkeypair -storetype PKCS12 -keystore "$ks" -alias upload -keyalg RSA -keysize 2048 \
+              -validity 365 -storepass "$pw" -keypass "$pw" -dname "CN=Test build" > /dev/null 2>&1
+            echo "ANDROID_KEYSTORE_PASSWORD=$pw" >> "$GITHUB_ENV"
+            echo "SIGNED_FOR_PLAY=false" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$ks" >> "$GITHUB_ENV"
+
+      - name: Build the APK and the Play Store bundle
+        working-directory: android
+        run: |
+          gradle --version | grep '^Gradle'
+          gradle --no-daemon --stacktrace assembleRelease bundleRelease
+
+      - name: Check the signature
+        id: files
+        run: |
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          find android/app/build/outputs -name '*.apk' -o -name '*.aab'
+          echo "Using $bt"
+          "$bt/apksigner" verify --print-certs "$apk" 2>&1 | tee "$RUNNER_TEMP/certs.txt"
+          sha=$(grep -m1 'SHA-256 digest' "$RUNNER_TEMP/certs.txt" | awk '{print $NF}' | sed 's/../&:/g; s/:$//' | tr a-f A-F)
+          [ -n "$sha" ] || { echo "::error::The APK is not signed."; exit 1; }
+          name="EtherealCurves-$APP_VERSION_NAME-$APP_VERSION_CODE"
+          mkdir -p out
+          cp "$apk" "out/$name.apk"
+          cp "$aab" "out/$name.aab"
+          ls -la out
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Android app built"
+            echo ""
+            echo "- Version: **$APP_VERSION_NAME** (code $APP_VERSION_CODE)"
+            echo "- Signed for Google Play: **$SIGNED_FOR_PLAY**"
+            echo "- Signing key SHA-256: \`$sha\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.files.outputs.name }}
+          path: out/*
+          retention-days: 30
+
+      - name: Publish a release with the app files
+        if: github.event_name == 'workflow_dispatch' && env.SIGNED_FOR_PLAY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-v$APP_VERSION_NAME-$APP_VERSION_CODE"
+          gh release create "$tag" out/* --target "$GITHUB_SHA" \
+            --title "Ethereal Curves Android app $APP_VERSION_NAME" \
+            --notes "Install the .apk on Android phones directly, or upload the .aab to Google Play Console (see PLAY-STORE.md)."
+          echo "- Release: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"

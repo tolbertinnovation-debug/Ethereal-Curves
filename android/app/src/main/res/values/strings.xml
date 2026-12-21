@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ethereal Curves</string>
+    <string name="launch_url">https://etherealcurves.com/?source=android-app</string>
+    <string name="provider_authority">com.etherealcurves.app.fileprovider</string>
+    <string name="asset_statements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {\"namespace\": \"web\", \"site\": \"https://etherealcurves.com\"}
+        }]
+    </string>
+</resources>

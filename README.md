@@ -116,6 +116,13 @@ http://localhost:8000.
 
 ---
 
+## Android app
+
+The store has an Android app that opens etherealcurves.com full screen, with your icon and splash screen.
+It updates automatically whenever the website or catalog changes. To build it, publish it on Google Play
+and update it, see **[PLAY-STORE.md](PLAY-STORE.md)**.
+
+---
 ## How orders work
 
 The store has no card processor, which suits how customers pay in Liberia.
