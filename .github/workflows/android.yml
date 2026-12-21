@@ -69,8 +69,11 @@ jobs:
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
           apk=android/app/build/outputs/apk/release/app-release.apk
           aab=android/app/build/outputs/bundle/release/app-release.aab
-          "$bt/apksigner" verify --print-certs "$apk" | grep -E 'Signer #1 certificate (DN|SHA-256)'
-          sha=$("$bt/apksigner" verify --print-certs "$apk" | grep 'SHA-256 digest' | head -n1 | awk '{print $NF}' | sed 's/../&:/g; s/:$//' | tr a-f A-F)
+          find android/app/build/outputs -name '*.apk' -o -name '*.aab'
+          echo "Using $bt"
+          "$bt/apksigner" verify --print-certs "$apk" 2>&1 | tee "$RUNNER_TEMP/certs.txt"
+          sha=$(grep -m1 'SHA-256 digest' "$RUNNER_TEMP/certs.txt" | awk '{print $NF}' | sed 's/../&:/g; s/:$//' | tr a-f A-F)
+          [ -n "$sha" ] || { echo "::error::The APK is not signed."; exit 1; }
           name="EtherealCurves-$APP_VERSION_NAME-$APP_VERSION_CODE"
           mkdir -p out
           cp "$apk" "out/$name.apk"
