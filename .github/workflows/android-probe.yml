@@ -1,0 +1,16 @@
+name: Android probe (temporary)
+on:
+  push:
+    branches: [ccr-adf5ae5d-iqxpng]
+    paths: [".github/workflows/android-probe.yml"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for p in com/android/tools/build/gradle com/google/androidbrowserhelper/androidbrowserhelper; do
+            echo "== $p"; curl -s "https://dl.google.com/dl/android/maven2/$p/maven-metadata.xml" | grep -oE '<version>[^<]+' | tail -8
+          done
+          echo "== platforms"; ls $ANDROID_HOME/platforms; echo "== build-tools"; ls $ANDROID_HOME/build-tools
+          echo "== java"; java -version 2>&1 | head -1; ls /usr/lib/jvm
+          echo "== gradle"; gradle --version 2>/dev/null | grep Gradle
