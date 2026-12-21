@@ -9,7 +9,7 @@ jobs:
     steps:
       - run: |
           for p in com/android/tools/build/gradle com/google/androidbrowserhelper/androidbrowserhelper; do
-            echo "== $p"; curl -s "https://dl.google.com/dl/android/maven2/$p/maven-metadata.xml" | grep -oE '<version>[^<]+' | tail -8
+            echo "== $p"; curl -s "https://dl.google.com/dl/android/maven2/$p/maven-metadata.xml" | grep -oE '<version>[0-9.]+<' | tail -6
           done
           echo "== platforms"; ls $ANDROID_HOME/platforms; echo "== build-tools"; ls $ANDROID_HOME/build-tools
           echo "== java"; java -version 2>&1 | head -1; ls /usr/lib/jvm
