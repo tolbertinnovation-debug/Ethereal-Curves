@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.etherealcurves.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName

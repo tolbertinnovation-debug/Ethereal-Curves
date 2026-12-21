@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.etherealcurves.app",
+      "sha256_cert_fingerprints": [
+        "ED:A4:28:B5:5F:B2:46:90:28:E9:B7:B6:03:7E:10:E2:4A:61:1F:E1:6B:66:06:C8:17:83:BD:2B:FB:C6:1D:F2"
+      ]
+    }
+  }
+]
