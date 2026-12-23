@@ -1115,8 +1115,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   .slide__cta { gap: 10px; }
   .slide__cta .btn { min-height: 46px; padding: 0 1.25em; font-size: .7rem; }
   .hero__controls { left: 50%; }
-  .boutique-service { flex-wrap: wrap; gap: 14px 20px; font-size: .7rem; padding-top: 20px; padding-bottom: 20px; }
-  .boutique-service a { flex-basis: 100%; justify-content: center; }
+  .boutique-service { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: .66rem; letter-spacing: .04em; line-height: 1.35; padding-top: 18px; padding-bottom: 18px; }
+  .boutique-service span, .boutique-service a { flex-direction: column; gap: 6px; text-align: center; justify-content: flex-start; }
   .cats { gap: 12px; }
   .cat__label { left: 15px; right: 15px; bottom: 18px; }
   .cat__label p { font-size: .78rem; }
@@ -1161,6 +1161,12 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   /* Keep the round add-to-bag button from covering price and shade count */
   .card__row { padding-right: 54px; }
   .minisw small { white-space: nowrap; }
+  /* Shade count drops under the dots when the card is narrow, instead of sliding under the + button */
+  .minisw { flex-wrap: wrap; row-gap: 2px; max-width: 100%; }
+  .minisw small { margin-left: 0; flex-basis: 100%; }
+  /* Sale prices: the old price wraps under the new one rather than under the + button */
+  .card__row .price { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
+  .card__row .price s { margin-left: 0; }
 }
 
 @media (max-width: 480px) {
@@ -1232,6 +1238,12 @@ body {
 }
 .hero { box-shadow: 0 30px 70px -40px rgba(40, 22, 12, .55); }
 
+/* Product films keep their dark cinema backdrop */
+.section--cream.product-films {
+  background: var(--grain-dark), var(--curves) center / cover no-repeat,
+    radial-gradient(ellipse at top, #30251e 0%, #15110f 65%);
+}
+
 /* Shop and collection banners */
 .pagehead:not(.pagehead--noir) {
   background:
@@ -1250,6 +1262,21 @@ body {
 
 /* Gold-lit headings on dark sections */
 .section--noir h2, .split--noir h2, .newsletter h2, .pagehead--noir h1 { text-shadow: 0 0 40px rgba(200, 161, 90, .18); }
+
+/* ---------- Audit fixes: touch targets & hidden panels ---------- */
+@media (max-width: 900px) {
+  /* Closed filter sheet stays out of the keyboard tab order */
+  .filters { visibility: hidden; transition: transform .4s var(--ease), visibility 0s linear .4s; }
+  .filters.is-open { visibility: visible; transition: transform .4s var(--ease); }
+}
+@media (max-width: 760px) {
+  /* Comfortable tap targets (about 40px) for small links on phones */
+  .mnav__foot a, .mnav__foot .link, .filters .link { display: inline-flex; align-items: center; min-height: 40px; }
+  .filters label { min-height: 40px; padding: 4px 0; }
+  .filters input[type="checkbox"], .filters input[type="radio"] { width: 20px; height: 20px; }
+  .footer__col a { display: inline-flex; align-items: center; min-height: 36px; }
+  .footer__col li { margin: 0; }
+}
 
 /* ---------- Customer chat assistant ---------- */
 .has-chat .wa-float { display: none !important; }
